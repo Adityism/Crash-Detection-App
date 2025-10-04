@@ -146,21 +146,4 @@ Load & performance
 - k6: `loadtest/validate.k6.js` for validate endpoint; set thresholds in CI.
 - Lighthouse CI: url‑driven audits; target mobile score ≥ 80.
 
-CI
-- GitHub Actions: unit/build, Playwright (manual trigger), Lighthouse (manual), k6 (manual). Set repo secrets `E2E_TOKEN` (optional), `LHCI_URL`, `API_BASE`.
 
-## Deployment notes
-- Backend is stateless; use containerized deployment.
-- Configure FIRESTORE_* with service account; do not expose secrets to frontend.
-- Set CORS `ORIGIN_URL` to your web app domain.
-- Rotate Agora certs and keep tokens short‑lived.
-
-## FAQs
-Q: Map provider?
-- Google Maps (default). `VITE_MAP_VENDOR=google` enforced. Mapbox code exists but is not used.
-
-Q: How does data get from the device?
-- Device publishes JSON messages to Agora RTM channel `session:<sessionId>` or POSTs directly to `/api/session/:id/points` with an ingest token. The web app subscribes to Agora for live rendering and also buffers/persists to backend periodically.
-
-Q: How are duplicates prevented?
-- Server dedupes by deterministic point document IDs built from `(ts,lat,lng)` and sorts by `ts` before batch writes.
