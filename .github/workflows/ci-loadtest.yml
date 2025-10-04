@@ -1,0 +1,20 @@
+name: CI - k6 Load Test (Validate)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run k6 cloud (if configured) or local
+        uses: grafana/k6-action@v0.3.1
+        with:
+          filename: loadtest/validate.k6.js
+        env:
+          API_BASE: ${{ secrets.API_BASE }}
+          TOKEN: ${{ secrets.E2E_TOKEN }}
+          VUS: 10
+          DURATION: 1m
+

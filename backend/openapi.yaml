@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: BluArmor Crash Detection API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: OK }
+  /api/session:
+    post:
+      summary: Create session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                victimId: { type: string }
+                ttlMinutes: { type: integer }
+                label: { type: string }
+              required: [victimId, ttlMinutes]
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionId: { type: string }
+                  token: { type: string }
+                  ingestToken: { type: string }
+                  publicUrl: { type: string }
+                  expiresAt: { type: integer }
+  /api/session/validate:
+    get:
+      summary: Validate session token
+      parameters:
+        - in: query
+          name: token
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Valid }
+        '401': { description: Invalid or expired }
+  /api/session/{id}/end:
+    post:
+      summary: End session
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Ended }
+  /api/session/{id}/points:
+    post:
+      summary: Ingest points (server-authoritative)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                points:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      lat: { type: number }
+                      lng: { type: number }
+                      ts: { type: integer }
+                      accuracy: { type: number }
+                      speed: { type: number }
+                      heading: { type: number }
+                    required: [lat, lng, ts]
+      responses:
+        '200': { description: All written }
+        '207': { description: Partial success }
+  /api/session/{id}/polyline:
+    get:
+      summary: Export encoded polyline and stats
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: OK }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+

@@ -1,0 +1,18 @@
+name: CI - Lighthouse
+
+on:
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v10
+        with:
+          urls: |
+            ${{ secrets.LHCI_URL }}
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
